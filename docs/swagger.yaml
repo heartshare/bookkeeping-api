@@ -1,0 +1,807 @@
+basePath: /api
+definitions:
+  handlers.accountInput:
+    properties:
+      color:
+        type: string
+      icon:
+        type: string
+      name:
+        type: string
+    required:
+    - name
+    type: object
+  handlers.budgetCategoryInp:
+    properties:
+      amount:
+        type: integer
+      category_id:
+        type: integer
+    type: object
+  handlers.budgetInput:
+    properties:
+      account_id:
+        type: integer
+      amount:
+        type: integer
+      categories:
+        items:
+          $ref: '#/definitions/handlers.budgetCategoryInp'
+        type: array
+      month:
+        type: string
+    required:
+    - account_id
+    - month
+    type: object
+  handlers.categoryInput:
+    properties:
+      color:
+        type: string
+      icon:
+        type: string
+      name:
+        type: string
+      type:
+        type: string
+    required:
+    - name
+    - type
+    type: object
+  handlers.loginInput:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  handlers.registerInput:
+    properties:
+      nickname:
+        type: string
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  handlers.reimbursementInput:
+    properties:
+      amount:
+        type: integer
+      category_id:
+        type: integer
+      note:
+        type: string
+      status:
+        type: string
+    required:
+    - amount
+    type: object
+  handlers.tagInput:
+    properties:
+      color:
+        type: string
+      name:
+        type: string
+    required:
+    - name
+    type: object
+  handlers.transactionInput:
+    properties:
+      account_id:
+        type: integer
+      amount:
+        type: integer
+      category_id:
+        type: integer
+      date:
+        type: string
+      note:
+        type: string
+      tag_ids:
+        type: string
+      type:
+        type: string
+    required:
+    - account_id
+    - amount
+    - category_id
+    - date
+    - type
+    type: object
+host: localhost:3000
+info:
+  contact: {}
+  description: 记账应用后端 API
+  title: 记账 App API
+  version: "1.0"
+paths:
+  /accounts:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 获取账本列表
+      tags:
+      - 账本
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 账本信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.accountInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 创建账本
+      tags:
+      - 账本
+  /accounts/{id}:
+    delete:
+      parameters:
+      - description: 账本ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 删除账本
+      tags:
+      - 账本
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 账本ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 账本信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.accountInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 更新账本
+      tags:
+      - 账本
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 登录信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.loginInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 登录
+      tags:
+      - 认证
+  /auth/profile:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 获取当前用户
+      tags:
+      - 认证
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 注册信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.registerInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 注册
+      tags:
+      - 认证
+  /budgets:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 获取预算列表
+      tags:
+      - 预算
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 预算信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.budgetInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 创建/更新预算
+      tags:
+      - 预算
+  /budgets/{id}:
+    delete:
+      parameters:
+      - description: 预算ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 删除预算
+      tags:
+      - 预算
+  /categories:
+    get:
+      parameters:
+      - description: '类型: expense/income'
+        in: query
+        name: type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 获取分类列表
+      tags:
+      - 分类
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 分类信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.categoryInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 创建分类
+      tags:
+      - 分类
+  /categories/{id}:
+    delete:
+      parameters:
+      - description: 分类ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 删除分类
+      tags:
+      - 分类
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 分类ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 分类信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.categoryInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 更新分类
+      tags:
+      - 分类
+  /export/csv:
+    get:
+      parameters:
+      - description: 开始日期
+        in: query
+        name: start_date
+        type: string
+      - description: 结束日期
+        in: query
+        name: end_date
+        type: string
+      - description: 账本ID
+        in: query
+        name: account_id
+        type: integer
+      produces:
+      - text/csv
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+      security:
+      - BearerAuth: []
+      summary: 导出CSV
+      tags:
+      - 导出
+  /reimbursements:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 获取报销列表
+      tags:
+      - 报销
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 报销信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.reimbursementInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 创建报销
+      tags:
+      - 报销
+  /reimbursements/{id}:
+    delete:
+      parameters:
+      - description: 报销ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 删除报销
+      tags:
+      - 报销
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 报销ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 报销信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.reimbursementInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 更新报销
+      tags:
+      - 报销
+  /tags:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 获取标签列表
+      tags:
+      - 标签
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 标签信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.tagInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 创建标签
+      tags:
+      - 标签
+  /tags/{id}:
+    delete:
+      parameters:
+      - description: 标签ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 删除标签
+      tags:
+      - 标签
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 标签ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 标签信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.tagInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 更新标签
+      tags:
+      - 标签
+  /transactions:
+    get:
+      parameters:
+      - description: 账本ID
+        in: query
+        name: account_id
+        type: integer
+      - description: 开始日期 YYYY-MM-DD
+        in: query
+        name: start_date
+        type: string
+      - description: 结束日期 YYYY-MM-DD
+        in: query
+        name: end_date
+        type: string
+      - description: 分类ID
+        in: query
+        name: category_id
+        type: integer
+      - description: '类型: expense/income'
+        in: query
+        name: type
+        type: string
+      - description: 页码
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 获取交易列表
+      tags:
+      - 交易
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 交易信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.transactionInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 创建交易
+      tags:
+      - 交易
+  /transactions/{id}:
+    delete:
+      parameters:
+      - description: 交易ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 删除交易
+      tags:
+      - 交易
+    get:
+      parameters:
+      - description: 交易ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 获取交易详情
+      tags:
+      - 交易
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 交易ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 交易信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.transactionInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 更新交易
+      tags:
+      - 交易
+  /transactions/summary:
+    get:
+      parameters:
+      - description: 开始日期
+        in: query
+        name: start_date
+        type: string
+      - description: 结束日期
+        in: query
+        name: end_date
+        type: string
+      - description: 账本ID
+        in: query
+        name: account_id
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 收支汇总
+      tags:
+      - 交易
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
