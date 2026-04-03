@@ -11,6 +11,7 @@ import (
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"golang.org/x/crypto/bcrypt"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
@@ -110,6 +111,32 @@ func main() {
 
 	// Swagger
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+
+	// Token 调试工具（开发环境：用用户名密码获取 token）
+	r.GET("/api/debug/token", func(c *gin.Context) {
+		username := c.Query("username")
+		password := c.Query("password")
+		if username == "" || password == "" {
+			c.JSON(400, gin.H{"error": "需要参数: ?username=xxx&password=xxx"})
+			return
+		}
+		var user models.User
+		if err := config.DB.Where("username = ?", username).First(&user).Error; err != nil {
+			c.JSON(404, gin.H{"error": "用户不存在"})
+			return
+		}
+		// 验证密码
+		if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err != nil {
+			c.JSON(401, gin.H{"error": "密码错误"})
+			return
+		}
+		token, _ := middleware.GenerateToken(user.ID, user.Username)
+		c.JSON(200, gin.H{
+			"token":  token,
+			"user_id": user.ID,
+			"message": "复制 token 到 Swagger UI 顶部 Authorize 按钮中（格式: Bearer <token>）",
+		})
+	})
 
 	log.Println("Server running on :3000")
 	r.Run(":3000")
